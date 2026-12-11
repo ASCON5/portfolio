@@ -16,7 +16,11 @@ document.querySelector('.counter .total').textContent = '/ ' + pad(slides.length
 let scene = null;
 import('./scene.js')
   .then(m => {
-    scene = m.initScene(document.getElementById('scene'), { stage: document.querySelector('.stage') });
+    scene = m.initScene(document.getElementById('scene'), {
+      stage: document.querySelector('.stage'),
+      spots: slides.map(s => s.querySelector('.cube-spot')),
+      stageSlide: PROJECTS_SLIDE,
+    });
     scene.setProject(project, 1);
     scene.setSlide(cur, 1);
   })
@@ -54,6 +58,7 @@ function applyLang(l) {
   if (cur >= 0) counterName.textContent = get(l, 'slides.' + slides[cur].id);
   renderProjectList();
   fillProject();
+  fitSoon();
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
 
@@ -106,6 +111,43 @@ function setProject(i) {
   swapTimer = setTimeout(() => { fillProject(); info.classList.remove('swap'); }, 220);
   scene?.setProject(i, dir);
 }
+
+// ---------- Чтобы всё влезало в экран ----------
+// Если текст слайда не влезает по высоте, уменьшаем его общий масштаб --k (но не меньше minK).
+// Меряем по вёрстке (offsetHeight), а не по картинке, поэтому анимация входа не мешает.
+const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+function overflowOf(s) {
+  let r = s.querySelector('.inner').offsetHeight / s.clientHeight;
+  // В «Проектах» колонки фиксированной высоты: смотрим, не вылез ли их контент
+  s.querySelectorAll('.proj-side, .proj-main').forEach(box => {
+    const kids = [...box.children].filter(el => el.offsetHeight);
+    if (!kids.length || !box.clientHeight) return;
+    const last = kids[kids.length - 1];
+    const used = last.offsetTop + last.offsetHeight - kids[0].offsetTop;
+    r = Math.max(r, used / box.clientHeight);
+  });
+  return r;
+}
+function fit() {
+  const minK = narrow.matches ? 0.86 : 0.72;
+  for (const s of slides) {
+    let k = 1;
+    s.style.setProperty('--k', 1);
+    for (let n = 0; n < 6; n++) {
+      const r = overflowOf(s);
+      if (r <= 1.003 || k <= minK) break;
+      k = Math.max(minK, k * Math.pow(1 / r, 1.4));
+      s.style.setProperty('--k', k.toFixed(3));
+    }
+  }
+}
+let fitFrame = 0;
+function fitSoon() {
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fit);
+}
+addEventListener('resize', fitSoon);
+document.fonts?.ready.then(fitSoon);
 
 // ---------- Переходы между слайдами ----------
 let cur = -1, lastGo = 0;

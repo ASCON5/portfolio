@@ -4,26 +4,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeModels } from './models.js';
 
-// Где стоит кубик на каждом слайде: x и y в долях экрана от центра, s — размер, open — насколько раскрыт.
-// stage — на этом слайде кубик прячется, а вместо него показываются модельки проектов.
-const POSES_WIDE = [
-  { x: 0.25, y: -0.02, s: 1.0, open: 0 },    // Главная
-  { x: -0.28, y: 0.0, s: 0.85, open: 0 },    // Обо мне
-  { x: 0.2, y: 0.1, s: 0, open: 0.6, stage: true }, // Проекты
-  { x: 0.0, y: -0.06, s: 0.95, open: 0.3 },  // Достижения
-  { x: 0.26, y: 0.0, s: 0.85, open: 0 },     // Навыки
-  { x: 0.0, y: 0.17, s: 0.72, open: 0 },     // Контакты
-];
-const POSES_NARROW = [
-  { x: 0.0, y: 0.2, s: 0.95, open: 0 },
-  { x: 0.3, y: 0.36, s: 0.45, open: 0 },
-  { x: 0.0, y: 0.15, s: 0, open: 0.6, stage: true },
-  { x: 0.0, y: 0.27, s: 0.75, open: 0.25 },
-  { x: 0.3, y: 0.36, s: 0.45, open: 0 },
-  { x: 0.0, y: 0.24, s: 0.85, open: 0 },
-];
+// Где стоит кубик, решает вёрстка: на каждом слайде есть пустой блок .cube-spot,
+// кубик встаёт в его центр и подгоняется под его размер. Так он не налезает на текст ни на каком экране.
+// OPEN — насколько кубик раскрыт на слайде, FILL — сколько единиц сцены занимает кубик в блоке (больше — меньше кубик).
+const OPEN = [0, 0, 0.6, 0.12, 0, 0];
+const FILL = [3.3, 3.4, 3.4, 4.2, 3.5, 4.1];
+const MAX_SCALE = 1.05;
 
-export function initScene(canvas, { stage: stageEl } = {}) {
+export function initScene(canvas, { stage: stageEl, spots = [], stageSlide = -1 } = {}) {
   const narrowDevice = matchMedia('(max-width: 760px)').matches;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -95,8 +83,8 @@ export function initScene(canvas, { stage: stageEl } = {}) {
   });
   let project = 0;
 
-  // Раскладка под размер экрана
-  let poses = POSES_WIDE, baseScale = 1, vw = 1, vh = 1;
+  // Размер видимой области в единицах сцены
+  let vw = 1, vh = 1;
   function resize() {
     const w = innerWidth, h = innerHeight, aspect = w / h;
     renderer.setSize(w, h, false);
@@ -108,8 +96,18 @@ export function initScene(canvas, { stage: stageEl } = {}) {
     bgMat.uniforms.uAspect.value = aspect;
     vh = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     vw = vh * aspect;
-    if (aspect > 1.05) { poses = POSES_WIDE; baseScale = Math.min(1, vw / 9.5); }
-    else { poses = POSES_NARROW; baseScale = Math.min(0.85, vw / 4.2); }
+  }
+
+  // Прямоугольник на странице → центр и размер в единицах сцены
+  function placeOf(el, fill) {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    return {
+      x: ((r.left + r.width / 2) / innerWidth - 0.5) * vw,
+      y: -((r.top + r.height / 2) / innerHeight - 0.5) * vh,
+      s: Math.min(r.width / innerWidth * vw, r.height / innerHeight * vh) / fill,
+    };
   }
   addEventListener('resize', resize);
   resize();
@@ -169,23 +167,25 @@ export function initScene(canvas, { stage: stageEl } = {}) {
     bgMat.uniforms.uSlide.value = slideSmooth;
     smooth.lerp(pointer, 0.05);
 
-    const pose = poses[slide];
-    rig.position.x = THREE.MathUtils.damp(rig.position.x, pose.x * vw, 3.2, dt);
-    rig.position.y = THREE.MathUtils.damp(rig.position.y, pose.y * vh, 3.2, dt);
-    rig.scale.setScalar(THREE.MathUtils.damp(rig.scale.x, pose.s * baseScale, pose.stage ? 2.2 : 3.2, dt));
+    // На слайде с проектами кубик улетает в сцену с модельками и исчезает
+    const onStage = slide === stageSlide;
+    const cubeAt = onStage ? placeOf(stageEl, 3.3) : placeOf(spots[slide], FILL[slide]);
+    const stageAt = onStage ? placeOf(stageEl, 3.3) : null;
+    if (cubeAt) {
+      rig.position.x = THREE.MathUtils.damp(rig.position.x, cubeAt.x, 3.2, dt);
+      rig.position.y = THREE.MathUtils.damp(rig.position.y, cubeAt.y, 3.2, dt);
+    }
+    const cubeScale = cubeAt && !onStage ? Math.min(cubeAt.s, MAX_SCALE) : 0.0001;
+    rig.scale.setScalar(THREE.MathUtils.damp(rig.scale.x, cubeScale, onStage ? 2.2 : 3.2, dt));
     rig.rotation.set(smooth.y * 0.25, smooth.x * 0.4, 0);
     rig.visible = rig.scale.x > 0.004;
     cube.userData.update(t, dt);
 
     // Модельки встают в пустую область .stage на слайде «Проекты»
-    if (pose.stage && stageEl) {
-      const r = stageEl.getBoundingClientRect();
-      const sx = ((r.left + r.width / 2) / innerWidth - 0.5) * vw;
-      const sy = -((r.top + r.height / 2) / innerHeight - 0.5) * vh;
-      const ss = Math.min(r.width / innerWidth * vw, r.height / innerHeight * vh) / 3.3;
-      stageRig.position.x = THREE.MathUtils.damp(stageRig.position.x, sx, 4, dt);
-      stageRig.position.y = THREE.MathUtils.damp(stageRig.position.y, sy, 4, dt);
-      stageRig.scale.setScalar(THREE.MathUtils.damp(stageRig.scale.x, ss, 3, dt));
+    if (stageAt) {
+      stageRig.position.x = THREE.MathUtils.damp(stageRig.position.x, stageAt.x, 4, dt);
+      stageRig.position.y = THREE.MathUtils.damp(stageRig.position.y, stageAt.y, 4, dt);
+      stageRig.scale.setScalar(THREE.MathUtils.damp(stageRig.scale.x, Math.min(stageAt.s, 1.15), 3, dt));
     } else {
       stageRig.scale.setScalar(THREE.MathUtils.damp(stageRig.scale.x, 0.0001, 5, dt));
     }
@@ -206,9 +206,9 @@ export function initScene(canvas, { stage: stageEl } = {}) {
   return {
     setSlide(i, dir) {
       slide = i;
-      cube.userData.setOpen(poses[i].open);
+      cube.userData.setOpen(OPEN[i] || 0);
       cube.userData.kick(dir);
-      if (poses[i].stage) cube.userData.burst();
+      if (i === stageSlide) cube.userData.burst();
     },
     setProject(i, dir) {
       if (i !== project) models[i].wrap.rotation.y = -1.6 * (dir || 1);
