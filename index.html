@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asadbek Umirbekovich: инженер и разработчик</title>
+<meta name="description" content="Портфолио Асадбека: программы, боты и приложения, роботы и CTF. Computer Engineering, UrSU.">
+<meta name="theme-color" content="#06070b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<nav class="topbar glass">
+  <a class="logo" href="#" data-go="0">ascon</a>
+  <ul>
+    <li><a href="#about" data-go="1" data-i="slides.about">Обо мне</a></li>
+    <li><a href="#projects" data-go="2" data-i="slides.projects">Проекты</a></li>
+    <li><a href="#achievements" data-go="3" data-i="slides.achievements">Достижения</a></li>
+    <li><a href="#skills" data-go="4" data-i="slides.skills">Навыки</a></li>
+    <li><a href="#contact" data-go="5" data-i="slides.contact">Контакты</a></li>
+  </ul>
+  <div class="lang" role="group" aria-label="Язык / Til / Language">
+    <button data-lang="ru">RU</button><button data-lang="uz">UZ</button><button data-lang="en">EN</button>
+  </div>
+</nav>
+
+<div class="dots" aria-label="Slides"></div>
+<div class="counter"><span class="num">01</span><span class="total"></span><span class="name"></span></div>
+
+<main>
+  <section class="slide home" id="home">
+    <div class="inner">
+      <div class="col">
+        <div class="pill glass" data-anim><span class="live"></span><span data-i="hero.pill">Открыт к сотрудничеству</span></div>
+        <h1 data-anim>Asadbek<br>Umirbekovich</h1>
+        <p class="lead" data-anim data-i="hero.lead"></p>
+        <div class="actions" data-anim>
+          <a class="btn primary" href="#projects" data-go="2" data-i="hero.cta">Смотреть проекты</a>
+          <a class="btn glass" href="https://t.me/asco_xx" target="_blank" rel="noopener">Telegram</a>
+        </div>
+      </div>
+    </div>
+    <div class="hint" data-anim><span class="mouse"></span><span class="label" data-i="hero.hint">Листай вниз</span></div>
+  </section>
+
+  <section class="slide about" id="about">
+    <div class="inner split-right">
+      <div class="col">
+        <p class="eyebrow" data-anim data-i="slides.about"></p>
+        <h2 data-anim data-i="about.h"></h2>
+        <p class="text" data-anim data-i="about.text"></p>
+        <ol class="timeline">
+          <li class="glass" data-anim><span class="when" data-i="about.t1when"></span><b data-i="about.t1"></b><span data-i="about.t1s"></span></li>
+          <li class="glass" data-anim><span class="when" data-i="about.t2when"></span><b data-i="about.t2"></b><span data-i="about.t2s"></span></li>
+          <li class="glass" data-anim><span class="when" data-i="about.t3when"></span><b data-i="about.t3"></b><span data-i="about.t3s"></span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide projects" id="projects">
+    <div class="inner">
+      <div class="proj">
+        <div class="proj-side">
+          <p class="eyebrow" data-anim data-i="slides.projects"></p>
+          <h2 data-anim data-i="projects.h"></h2>
+          <div class="proj-list" data-anim></div>
+          <p class="proj-hint" data-anim data-i="projects.hint"></p>
+        </div>
+        <div class="proj-main">
+          <div class="stage" aria-hidden="true"></div>
+          <article class="proj-info glass" data-anim aria-live="polite">
+            <div class="pi-body">
+              <div class="pi-top"><span class="pi-num"></span><h3 class="pi-name"></h3></div>
+              <p class="pi-role"></p>
+              <p class="pi-desc"></p>
+              <div class="pi-foot"><div class="tags pi-tags"></div><div class="pi-links"></div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide achievements" id="achievements">
+    <div class="inner wide center">
+      <p class="eyebrow" data-anim data-i="slides.achievements"></p>
+      <h2 data-anim data-i="ach.h"></h2>
+      <div class="ach">
+        <div class="ach-card glass" data-anim><div class="big" data-i="ach.a1big"></div><b data-i="ach.a1"></b><span data-i="ach.a1s"></span></div>
+        <div class="ach-card glass" data-anim><div class="big" data-i="ach.a2big"></div><b data-i="ach.a2"></b><span data-i="ach.a2s"></span></div>
+        <div class="ach-card glass" data-anim><div class="big" data-i="ach.a3big"></div><b data-i="ach.a3"></b><span data-i="ach.a3s"></span></div>
+        <div class="ach-card glass" data-anim><div class="big" data-i="ach.a4big"></div><b data-i="ach.a4"></b><span data-i="ach.a4s"></span></div>
+        <div class="ach-card glass" data-anim><div class="big" data-i="ach.a5big"></div><b data-i="ach.a5"></b><span data-i="ach.a5s"></span></div>
+        <div class="ach-card glass" data-anim><div class="big" data-i="ach.a6big"></div><b data-i="ach.a6"></b><span data-i="ach.a6s"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide skills" id="skills">
+    <div class="inner">
+      <div class="col">
+        <p class="eyebrow" data-anim data-i="slides.skills"></p>
+        <h2 data-anim data-i="skills.h"></h2>
+        <div class="skill-group glass" data-anim>
+          <h3 data-i="skills.g1"></h3>
+          <div class="chips"><span>Python</span><span>JavaScript</span><span>TypeScript</span><span>C++</span></div>
+        </div>
+        <div class="skill-group glass" data-anim>
+          <h3 data-i="skills.g2"></h3>
+          <div class="chips"><span>React</span><span>NestJS</span><span>PostgreSQL</span><span>Tauri</span><span>PWA</span></div>
+        </div>
+        <div class="skill-group glass" data-anim>
+          <h3 data-i="skills.g3"></h3>
+          <div class="chips"><span data-i="skills.bots"></span><span>GitHub Actions</span><span>Arduino</span><span data-i="skills.robotics"></span><span>CTF</span></div>
+        </div>
+        <div class="skill-group glass" data-anim>
+          <h3 data-i="skills.g4"></h3>
+          <div class="chips"><span data-i="skills.lead"></span><span data-i="skills.team"></span><span data-i="skills.pm"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide contact-slide" id="contact">
+    <div class="inner contact">
+      <div class="col">
+        <p class="eyebrow" data-anim data-i="slides.contact"></p>
+        <h2 data-anim data-i="contact.h"></h2>
+        <div class="actions" data-anim>
+          <a class="btn primary" href="https://t.me/asco_xx" target="_blank" rel="noopener">Telegram</a>
+          <a class="btn glass" href="mailto:asadbekaitbaev44@gmail.com" data-i="contact.mail">Почта</a>
+        </div>
+        <p class="small" data-anim data-i="contact.place"></p>
+      </div>
+    </div>
+    <p class="foot" data-anim>© 2026 Asadbek Umirbekovich</p>
+  </section>
+</main>
+
+<script type="module" src="js/slides.js"></script>
+</body>
+</html>
